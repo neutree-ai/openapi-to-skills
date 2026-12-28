@@ -5,5 +5,5 @@
 | Schema | Type | Description |
 |--------|------|-------------|
 <% it.schemas.forEach(schema => { -%>
-| [<%= schema.name %>](<%= it.toFileName(schema.name) %>.md) | <%= schema.type %> | <%= (schema.description ?? "").substring(0, 50) %> |
+| [<%= it.escapeTableCell(schema.name) %>](<%= it.toFileName(schema.name) %>.md) | <%= it.escapeTableCell(schema.type) %> | <%= it.escapeTableCell((schema.description ?? "").substring(0, 50)) %> |
 <% }) -%>

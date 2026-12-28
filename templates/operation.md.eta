@@ -13,7 +13,7 @@ function _typeCell(field) {
 }
 function _fieldRows(fields) {
 	return fields
-		.map((f) => `| \`${f.name}\` | ${_typeCell(f)} | ${f.required ? "Yes" : "No"} | ${f.description ?? ""} |`)
+		.map((f) => `| \`${it.escapeTableCell(f.name)}\` | ${it.escapeTableCell(_typeCell(f))} | ${f.required ? "Yes" : "No"} | ${it.escapeTableCell(f.description)} |`)
 		.join("\n");
 }
 function renderInlineSchema(s) {
@@ -63,7 +63,7 @@ function renderInlineSchema(s) {
 | Name | In | Type | Required | Description |
 |------|------|------|----------|-------------|
 <% it.parameters.forEach(param => { -%>
-| `<%= param.name %>` | <%= param.in %> | <%= param.type %> | <%= param.required ? "Yes" : "No" %> | <%= param.description ?? "" %> |
+| `<%= it.escapeTableCell(param.name) %>` | <%= param.in %> | <%= it.escapeTableCell(param.type) %> | <%= param.required ? "Yes" : "No" %> | <%= it.escapeTableCell(param.description) %> |
 <% }) -%>
 
 <% } -%>
@@ -102,7 +102,7 @@ function renderInlineSchema(s) {
 | Status | Description |
 |--------|-------------|
 <% it.responses.forEach(res => { -%>
-| <%= res.status %> | <%= res.description %> |
+| <%= res.status %> | <%= it.escapeTableCell(res.description) %> |
 <% }) -%>
 
 <% const successResponse = it.responses.find(r => r.status === "200" || r.status === "201"); -%>

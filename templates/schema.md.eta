@@ -14,7 +14,7 @@
 <% it.fields.forEach(field => { -%>
 <% let type = field.type; -%>
 <% if (field.schema?.ref) { type = `[${field.schema.ref}](${it.toFileName(field.schema.ref)}.md)`; } -%>
-| `<%= field.name %>` | <%= type %> | <%= field.required ? "Yes" : "No" %> | <%= field.description ?? "" %> |
+| `<%= it.escapeTableCell(field.name) %>` | <%= it.escapeTableCell(type) %> | <%= field.required ? "Yes" : "No" %> | <%= it.escapeTableCell(field.description) %> |
 <% }) -%>
 
 <% const nestedFields = it.fields.filter(f => f.nestedFields); -%>
@@ -29,7 +29,7 @@
 <% field.nestedFields.forEach(nested => { -%>
 <% let type = nested.type; -%>
 <% if (nested.schema?.ref) { type = `[${nested.schema.ref}](${it.toFileName(nested.schema.ref)}.md)`; } -%>
-| `<%= nested.name %>` | <%= type %> | <%= nested.required ? "Yes" : "No" %> | <%= nested.description ?? "" %> |
+| `<%= it.escapeTableCell(nested.name) %>` | <%= it.escapeTableCell(type) %> | <%= nested.required ? "Yes" : "No" %> | <%= it.escapeTableCell(nested.description) %> |
 <% }) -%>
 
 <% field.nestedFields.filter(n => n.nestedFields).forEach(nested => { -%>
@@ -40,7 +40,7 @@
 <% nested.nestedFields.forEach(deep => { -%>
 <% let type = deep.type; -%>
 <% if (deep.schema?.ref) { type = `[${deep.schema.ref}](${it.toFileName(deep.schema.ref)}.md)`; } -%>
-| `<%= deep.name %>` | <%= type %> | <%= deep.required ? "Yes" : "No" %> | <%= deep.description ?? "" %> |
+| `<%= it.escapeTableCell(deep.name) %>` | <%= it.escapeTableCell(type) %> | <%= deep.required ? "Yes" : "No" %> | <%= it.escapeTableCell(deep.description) %> |
 <% }) -%>
 
 <% }) -%>
