@@ -307,6 +307,60 @@ describe("convertOpenAPIToSkill - complete enums", () => {
 	});
 });
 
+test("escapes pipes only in Markdown table cells", async () => {
+	const schema: SchemaObject = {
+		type: "object",
+		description: "One | two",
+		properties: {
+			state: { type: "string", enum: ["a|b", "c"], description: "A | B" },
+			details: {
+				type: "object",
+				properties: { "first|last": { type: "string", description: "X | Y" } },
+			},
+		},
+	};
+	const spec: OpenAPISpec = {
+		...createMinimalSpec(),
+		paths: {
+			"/items": {
+				post: {
+					tags: ["items"],
+					operationId: "createItem",
+					summary: "Create | save",
+					parameters: [
+						{
+							name: "id",
+							in: "query",
+							description: "ID \\| slug | name",
+							schema: { type: "string" },
+						},
+					],
+					requestBody: { content: { "application/json": { schema } } },
+					responses: { "200": { description: "OK | cached" } },
+				},
+			},
+		},
+		components: { schemas: { Item: schema } },
+	};
+	const { writer, writeFileCalls } = createMockWriter();
+	await convertOpenAPIToSkill(spec, { outputDir: "/out", writer });
+	const file = (path: string) =>
+		writeFileCalls.find((c) => c.path.endsWith(path))?.content;
+
+	expect(file("/resources/items.md")).toContain("| Create \\| save | [View]");
+	const operation = file("/operations/createItem.md");
+	expect(operation).toContain("Create | save");
+	expect(operation).toContain("| ID \\| slug \\| name |");
+	expect(operation).toContain("| 200 | OK \\| cached |");
+	const item = file("/schemas/Item/Item.md");
+	for (const content of [operation, item]) {
+		expect(content).toContain("| enum: a\\|b, c | No | A \\| B |");
+		expect(content).toContain("| `first\\|last` | string | No | X \\| Y |");
+	}
+	expect(item).toContain("One | two");
+	expect(file("/schemas/Item/_index.md")).toContain("| object | One \\| two |");
+});
+
 // =============================================================================
 // Case Strategy
 // =============================================================================

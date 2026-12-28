@@ -94,6 +94,7 @@ export class TemplateRenderer implements Renderer {
 		return this.render("resource.md.eta", {
 			...doc,
 			toFileName,
+			escapeTableCell,
 		});
 	}
 
@@ -101,6 +102,7 @@ export class TemplateRenderer implements Renderer {
 		return this.render("operation.md.eta", {
 			...doc,
 			toFileName,
+			escapeTableCell,
 			extractSchemaPrefix,
 		});
 	}
@@ -109,6 +111,7 @@ export class TemplateRenderer implements Renderer {
 		return this.render("schema.md.eta", {
 			...doc,
 			toFileName,
+			escapeTableCell,
 		});
 	}
 
@@ -116,6 +119,7 @@ export class TemplateRenderer implements Renderer {
 		return this.render("schema-index.md.eta", {
 			...group,
 			toFileName,
+			escapeTableCell,
 		});
 	}
 
@@ -127,6 +131,13 @@ export class TemplateRenderer implements Renderer {
 // =============================================================================
 // Utility helpers (exported for testing and reuse)
 // =============================================================================
+
+export function escapeTableCell(value?: string): string {
+	// Consume existing escapes in pairs so only unescaped pipes start a new escape.
+	return (value ?? "").replace(/\\.|\|/g, (match) =>
+		match === "|" ? "\\|" : match,
+	);
+}
 
 export function toFileName(name: string): string {
 	const sanitized = name
